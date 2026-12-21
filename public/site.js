@@ -32,6 +32,6 @@ fetch('/api?p=public').then(r => r.json()).then(d => {
 fetch('/api?p=today').then(r => r.json()).then(d => {
   const h = d.hours?.find(x => new Date(x.t).getTime() + 36e5 > Date.now() && x.day); if (!h) return;
   const bad = h.wind > 25 || (h.gust ?? 0) > 27 || h.rain >= 50 || h.temp < 14, day = new Date(h.t).toDateString() === new Date().toDateString() ? 'today' : 'tomorrow';
-  $('wxv').textContent = bad ? `Not flying ${day === 'today' ? 'right now' : 'first thing tomorrow'}` : `Flyable ${day === 'today' ? 'right now' : 'tomorrow morning'}`;
+  $('wxv').textContent = `${bad ? 'Bad' : 'Good'} flying weather ${day === 'today' ? 'right now' : 'tomorrow morning'}`;
   $('wxt').textContent = `Downtown Columbus: ${h.sky.toLowerCase()}, ${h.temp}°F, wind ${h.wind} mph. National Weather Service.`; $('wx').hidden = false;
 }).catch(() => {});
