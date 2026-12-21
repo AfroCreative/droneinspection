@@ -9,7 +9,7 @@ function total() {
 function draw() {
   document.querySelector('[data-m]').textContent = money(book.photo); $('inc').textContent = book.included.toLocaleString(); $('fm').textContent = book.freeMiles;
   $('svc').replaceChildren(...Object.entries(SERVICES).map(([k, s]) => { const d = el('div'), p = el('strong', k === 'commercial' ? '$' + book.commRate : money(book[k])); p.append(el('small', k === 'commercial' ? `per sq ft, ${money(book.commMin)} minimum` : 'per home')); d.append(el('h3', s.name), el('p', s.what + '.'), p); return d; }));
-  $('rates').replaceChildren(...[['one', book.report], ['tier5', book.tier5], ['tier12', book.tier12], ['tier25', book.tier25]].map(([k, v]) => { const d = el('div'), i = el('i', money(v)); i.style.width = v / book.report * 100 + '%'; d.append(el('span', TIERS[k]), i); return d; }));
+  $('rates').replaceChildren(...[['one', book.report], ['tier5', book.tier5], ['tier12', book.tier12], ['tier25', book.tier25]].map(([k, v]) => { const d = el('div'); d.append(el('strong', money(v)), el('span', TIERS[k])); return d; }));
   total();
 }
 $('service').append(...Object.entries(SERVICES).map(([k, s]) => new Option(s.name, k))); $('service').value = 'report';
@@ -27,11 +27,11 @@ f.addEventListener('submit', async e => {
 fetch('/api?p=public').then(r => r.json()).then(d => {
   if (!d.book) return; book = d.book; draw(); const b = d.biz;
   if (b.name) { $('brand').textContent = b.name; document.title = b.name + ', drone roof inspections in Columbus, Ohio'; }
-  $('foot').textContent = [b.name, 'FAA Part 107 certified pilot', b.area || 'Columbus, Ohio', b.phone, b.email].filter(Boolean).join(' · ');
+  $('foot').textContent = [b.name, 'FAA Part 107 certified pilot', b.area || 'Columbus, Ohio', b.phone, b.email].filter(Boolean).join(', ');
 }).catch(() => {});
 fetch('/api?p=today').then(r => r.json()).then(d => {
   const h = d.hours?.find(x => new Date(x.t).getTime() + 36e5 > Date.now() && x.day); if (!h) return;
   const bad = h.wind > 25 || (h.gust ?? 0) > 27 || h.rain >= 50 || h.temp < 14, day = new Date(h.t).toDateString() === new Date().toDateString() ? 'today' : 'tomorrow';
   $('wxv').textContent = `${bad ? 'Bad' : 'Good'} flying weather ${day === 'today' ? 'right now' : 'tomorrow morning'}`;
-  $('wxt').textContent = `Downtown Columbus: ${h.sky.toLowerCase()}, ${h.temp}°F, wind ${h.wind} mph. National Weather Service.`; $('wx').hidden = false;
+  $('wxt').textContent = `Columbus: ${h.temp}°F, wind ${h.wind} mph, ${h.sky.toLowerCase()} (NWS)`;
 }).catch(() => {});
